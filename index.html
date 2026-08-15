@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مغامرة كهف حرف ب - نسخة الهاتف</title>
+<style>
+  :root{
+    --bg1:#241b16;
+    --bg2:#3b2a20;
+    --bg3:#5a4030;
+    --gold:#ffd54f;
+    --soft:#fff7;
+    --white:#fff;
+    --good:#7CFC98;
+    --bad:#ffb3b3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:radial-gradient(circle at top,#403126 0%,#271d17 45%,#160f0c 100%);
+    color:#fff;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:10px;
+  }
+  .game{
+    position:relative;
+    width:min(980px,100%);
+    min-height:700px;
+    border-radius:28px;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.04) 0 3px, transparent 4px),
+      radial-gradient(circle at 85% 30%, rgba(255,255,255,.04) 0 2px, transparent 3px),
+      radial-gradient(circle at 30% 75%, rgba(255,255,255,.03) 0 4px, transparent 5px),
+      linear-gradient(180deg,var(--bg2),var(--bg1) 55%,#120d0a);
+    box-shadow:0 20px 55px rgba(0,0,0,.45);
+    border:2px solid rgba(255,255,255,.08);
+  }
+  .stalactites{
+    position:absolute; inset:0 0 auto 0; height:90px; pointer-events:none;
+    background:
+      linear-gradient(135deg, transparent 0 8%, #4d382b 8% 12%, transparent 12% 18%, #3b2a20 18% 23%, transparent 23% 31%, #563d2e 31% 36%, transparent 36% 46%, #412d22 46% 51%, transparent 51% 60%, #594131 60% 65%, transparent 65% 74%, #3f2c21 74% 79%, transparent 79%);
+    opacity:.9;
+  }
+  .floor{
+    position:absolute; left:0; right:0; bottom:0; height:90px; pointer-events:none;
+    background:radial-gradient(circle at 20% 30%, #6a4c39 0 12%, transparent 13%),
+               radial-gradient(circle at 40% 70%, #5a4030 0 12%, transparent 13%),
+               radial-gradient(circle at 70% 45%, #745541 0 13%, transparent 14%),
+               radial-gradient(circle at 85% 65%, #4f392d 0 11%, transparent 12%);
+    opacity:.55;
+  }
+  .torch{
+    position:absolute; top:110px; font-size:54px; filter:drop-shadow(0 0 10px rgba(255,200,50,.35));
+  }
+  .torch.left{left:14px}
+  .torch.right{right:14px}
+  .panel{
+    position:relative;
+    z-index:2;
+    padding:18px 18px 95px;
+    min-height:700px;
+  }
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .levels{display:flex; gap:8px; flex-wrap:wrap}
+  .badge{
+    padding:10px 14px; border-radius:999px;
+    background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,255,255,.25);
+    font-weight:bold;
+    font-size:16px;
+  }
+  .badge.active{background:#fff; color:#2e2119}
+  .badge.locked{opacity:.55}
+  .stars{font-size:28px; letter-spacing:5px}
+  .sound-btn{
+    border:none; border-radius:999px; cursor:pointer;
+    padding:10px 15px; font-family:Arial,sans-serif; font-size:16px; font-weight:bold;
+    background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.28);
+  }
+  .scene{
+    margin-top:18px;
+    background:rgba(255,255,255,.07);
+    border:2px solid rgba(255,255,255,.14);
+    border-radius:26px;
+    padding:18px;
+    min-height:560px;
+    backdrop-filter: blur(2px);
+  }
+  .title{
+    text-align:center; font-size:34px; font-weight:bold; margin-top:6px; margin-bottom:6px;
+  }
+  .subtitle{
+    text-align:center; font-size:22px; font-weight:bold; margin-bottom:20px;
+  }
+  .hint{
+    text-align:center; font-size:18px; color:#ffefc2; min-height:28px; margin-bottom:14px;
+  }
+  .center{display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:16px}
+  .choices{
+    display:flex; justify-content:center; align-items:center; gap:16px; flex-wrap:wrap; margin-top:12px;
+  }
+  .choice{
+    width:112px; height:112px;
+    border-radius:24px; border:3px solid rgba(255,255,255,.45);
+    background:#fff; color:#222;
+    display:flex; justify-content:center; align-items:center;
+    font-weight:bold; font-size:58px;
+    box-shadow:0 8px 0 rgba(0,0,0,.22);
+    cursor:pointer; touch-action:manipulation;
+    transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    user-select:none;
+  }
+  .choice:hover,.choice:active{transform:translateY(2px); box-shadow:0 5px 0 rgba(0,0,0,.22)}
+  .choice.letter{font-family:Arial,sans-serif; font-size:78px}
+  .choice.correct-done{opacity:.45; pointer-events:none; border-color:var(--good)}
+  .choice.wrong{animation:shake .25s linear 1; border-color:#ff7777}
+  @keyframes shake{
+    0%{transform:translateX(0)} 25%{transform:translateX(-4px)} 50%{transform:translateX(4px)} 75%{transform:translateX(-4px)} 100%{transform:translateX(0)}
+  }
+  .door, .chest, .crystal, .listener{
+    width:180px; height:160px; border-radius:28px;
+    background:rgba(0,0,0,.2);
+    border:3px dashed rgba(255,255,255,.5);
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    margin:auto;
+    text-align:center;
+  }
+  .door span, .chest span, .crystal span, .listener span{font-size:88px}
+  .door small, .chest small, .crystal small, .listener small{font-size:18px; margin-top:6px}
+  .progress{
+    display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px;
+  }
+  .gem{
+    width:54px; height:54px; border-radius:50%;
+    display:flex; justify-content:center; align-items:center;
+    background:rgba(255,255,255,.14); font-size:28px; border:2px solid rgba(255,255,255,.26);
+  }
+  .gem.on{background:rgba(255,213,79,.22); border-color:var(--gold)}
+  .feedback{
+    text-align:center; font-size:23px; font-weight:bold; min-height:36px; margin-top:20px;
+  }
+  .nextbox{
+    display:flex; justify-content:center; margin-top:16px;
+  }
+  .nextbtn{
+    border:none; border-radius:999px; cursor:pointer;
+    padding:12px 22px; font-family:Arial,sans-serif; font-size:19px; font-weight:bold;
+    background:var(--gold); color:#332416;
+  }
+  .replay{
+    border:none; border-radius:999px; cursor:pointer;
+    padding:10px 18px; font-family:Arial,sans-serif; font-size:18px; font-weight:bold;
+    background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.28);
+  }
+  .win{
+    text-align:center; padding-top:25px;
+  }
+  .win .big{font-size:110px}
+  .win .b{font-family:Arial,sans-serif; font-size:112px; font-weight:bold; color:#fff8d0}
+  .confetti{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:5}
+  .confetti i{position:absolute; top:-30px; font-style:normal; font-size:28px; animation:fall 2.6s linear forwards}
+  @keyframes fall{to{transform:translateY(840px) rotate(540deg)}}
+  @media(max-width:720px){
+    body{padding:0}
+    .game{min-height:100vh; border-radius:0; width:100%}
+    .panel{min-height:100vh; padding:12px 12px 90px}
+    .scene{min-height:620px; padding:14px}
+    .title{font-size:28px}
+    .subtitle{font-size:20px}
+    .choice{width:92px; height:92px; font-size:48px}
+    .choice.letter{font-size:64px}
+    .door,.chest,.crystal,.listener{width:150px; height:140px}
+    .door span,.chest span,.crystal span,.listener span{font-size:74px}
+    .badge{font-size:14px; padding:8px 10px}
+    .stars{font-size:24px}
+    .torch{top:95px; font-size:44px}
+  }
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="stalactites"></div>
+  <div class="torch left">🔥</div>
+  <div class="torch right">🔥</div>
+  <div class="panel">
+    <div class="topbar">
+      <div class="levels">
+        <div id="b1" class="badge active">المستوى ١ 🔓</div>
+        <div id="b2" class="badge locked">المستوى ٢ 🔒</div>
+        <div id="b3" class="badge locked">المستوى ٣ 🔒</div>
+      </div>
+      <div class="stars" id="stars">☆ ☆ ☆</div>
+      <button class="sound-btn" onclick="toggleSound()" id="soundBtn">🔊 الصوت</button>
+    </div>
+    <div class="scene" id="scene"></div>
+  </div>
+  <div class="floor"></div>
+  <div class="confetti" id="confetti"></div>
+</div>
+
+<script>
+  let level=1;
+  let stars=0;
+  let soundOn=true;
+  let level2Done=0;
+  let level3Round=0;
+  const level3Questions=[
+    {speak:"بَاب", correct:"🚪", options:["🚪","🍎","🐟"]},
+    {speak:"بَطَّة", correct:"🦆", options:["🦆","🐘","🌙"]},
+    {speak:"بَالُون", correct:"🎈", options:["🎈","🚗","🍌"]}
+  ];
+
+  const scene=document.getElementById("scene");
+  const starsEl=document.getElementById("stars");
+  const confettiEl=document.getElementById("confetti");
+
+  function speak(text){
+    if(!soundOn || !("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="ar-AE";
+    u.rate=.72;
+    u.pitch=1.06;
+    speechSynthesis.speak(u);
+  }
+
+  function beep(ok=true){
+    if(!soundOn) return;
+    try{
+      const A=new (window.AudioContext || window.webkitAudioContext)();
+      const o=A.createOscillator();
+      const g=A.createGain();
+      o.connect(g); g.connect(A.destination);
+      o.frequency.value=ok?720:190;
+      g.gain.setValueAtTime(.13,A.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.22);
+      o.start(); o.stop(A.currentTime+.22);
+    }catch(e){}
+  }
+
+  function toggleSound(){
+    soundOn=!soundOn;
+    document.getElementById("soundBtn").textContent=soundOn?"🔊 الصوت":"🔇 الصوت";
+  }
+
+  function updateStars(){
+    starsEl.textContent=[1,2,3].map(n=>n<=stars?"★":"☆").join(" ");
+  }
+
+  function setLevels(){
+    [["b1",1],["b2",2],["b3",3]].forEach(([id,n],i)=>{
+      const el=document.getElementById(id);
+      el.className="badge";
+      if(n===level) el.classList.add("active");
+      else if(n>level) el.classList.add("locked");
+      el.textContent=`المستوى ${["١","٢","٣"][i]} ${n<=level?"🔓":"🔒"}`;
+    });
+  }
+
+  function celebrate(){
+    for(let i=0;i<28;i++){
+      const s=document.createElement("i");
+      s.textContent=["⭐","✨","🎉","💎"][i%4];
+      s.style.left=(Math.random()*95)+"%";
+      s.style.animationDelay=(Math.random()*.5)+"s";
+      confettiEl.appendChild(s);
+      setTimeout(()=>s.remove(),3000);
+    }
+  }
+
+  function setFeedback(msg, ok=true){
+    const fb=document.getElementById("feedback");
+    if(fb) fb.textContent=msg;
+    beep(ok);
+  }
+
+  function nextButton(label, fn){
+    return `<div class="nextbox"><button class="nextbtn" onclick="${fn}">${label}</button></div>`;
+  }
+
+  function render(){
+    setLevels();
+    updateStars();
+
+    if(level===1){
+      scene.innerHTML=`
+        <div class="title">🪨 كهف حرف ب</div>
+        <div class="subtitle">المستوى ١: افتحي باب الكهف</div>
+        <div class="hint">اضغطي على حرف ب</div>
+        <div class="center" style="margin:24px 0 20px">
+          <div class="door"><span>🚪</span><small>باب الكهف</small></div>
+        </div>
+        <div class="choices">
+          <div class="choice letter" onclick="level1Choose(this,'ت')">ت</div>
+          <div class="choice letter" onclick="level1Choose(this,'ب')">ب</div>
+          <div class="choice letter" onclick="level1Choose(this,'ن')">ن</div>
+          <div class="choice letter" onclick="level1Choose(this,'ث')">ث</div>
+        </div>
+        <div class="feedback" id="feedback">الحرف كبير وواضح بخط Arial</div>
+      `;
+      speak("بَ");
+    }
+    else if(level===2){
+      level2Done=0;
+      scene.innerHTML=`
+        <div class="title">🕯️ كهف الصور</div>
+        <div class="subtitle">المستوى ٢: اجمعي صور حرف ب</div>
+        <div class="hint">اضغطي على الصور التي تبدأ بصوت ب</div>
+        <div class="center" style="margin:10px 0 18px">
+          <div class="chest"><span>🧰</span><small>صندوق الكنز</small></div>
+        </div>
+        <div class="choices">
+          <div class="choice" data-correct="1" onclick="level2Choose(this,1,'بَطَّة')">🦆</div>
+          <div class="choice" data-correct="1" onclick="level2Choose(this,1,'بَاب')">🚪</div>
+          <div class="choice" data-correct="0" onclick="level2Choose(this,0,'تُفّاحة')">🍎</div>
+          <div class="choice" data-correct="1" onclick="level2Choose(this,1,'بَالُون')">🎈</div>
+          <div class="choice" data-correct="0" onclick="level2Choose(this,0,'سَمَكَة')">🐟</div>
+        </div>
+        <div class="progress">
+          <div id="g1" class="gem">💎</div>
+          <div id="g2" class="gem">💎</div>
+          <div id="g3" class="gem">💎</div>
+        </div>
+        <div class="feedback" id="feedback">اختاري ٣ صور صحيحة</div>
+      `;
+    }
+    else if(level===3){
+      renderLevel3Round();
+    }
+  }
+
+  function level1Choose(el,val){
+    speak(val==="ب" ? "بَ" : val);
+    if(val==="ب"){
+      el.classList.add("correct-done");
+      stars=1;
+      updateStars();
+      setFeedback("أحسنت! فتح باب الكهف ⭐", true);
+      celebrate();
+      setTimeout(()=>{
+        level=2;
+        render();
+      },900);
+    }else{
+      el.classList.add("wrong");
+      setFeedback("هذه ليست ب", false);
+      setTimeout(()=>el.classList.remove("wrong"),250);
+    }
+  }
+
+  function level2Choose(el,isCorrect,word){
+    if(el.classList.contains("correct-done")) return;
+    speak(word);
+    if(isCorrect){
+      el.classList.add("correct-done");
+      level2Done++;
+      document.getElementById("g"+level2Done).classList.add("on");
+      setFeedback("رائع! هذه صورة تبدأ بصوت ب", true);
+      if(level2Done===3){
+        stars=2;
+        updateStars();
+        celebrate();
+        setTimeout(()=>{
+          level=3;
+          render();
+        },900);
+      }
+    }else{
+      el.classList.add("wrong");
+      setFeedback("حاولي مرة أخرى", false);
+      setTimeout(()=>el.classList.remove("wrong"),250);
+    }
+  }
+
+  function renderLevel3Round(){
+    const q=level3Questions[level3Round];
+    scene.innerHTML=`
+      <div class="title">💎 غرفة الكنز</div>
+      <div class="subtitle">المستوى ٣: استمعي ثم اختاري الصورة</div>
+      <div class="hint">اضغطي على الصورة الصحيحة بعد سماع الكلمة</div>
+      <div class="center" style="margin:12px 0 20px">
+        <div class="listener">
+          <span>👂</span>
+          <small>استمعي للصوت</small>
+        </div>
+      </div>
+      <div class="nextbox" style="margin-top:0;margin-bottom:12px">
+        <button class="replay" onclick="speak('${q.speak}')">🔁 إعادة الصوت</button>
+      </div>
+      <div class="choices">
+        ${q.options.map(o=>`<div class="choice" onclick="level3Choose(this,'${o.replace(/'/g,"\\'")}')">${o}</div>`).join("")}
+      </div>
+      <div class="progress">
+        <div class="gem ${level3Round>=1?'on':''}">⭐</div>
+        <div class="gem ${level3Round>=2?'on':''}">⭐</div>
+        <div class="gem ${level3Round>=3?'on':''}">⭐</div>
+      </div>
+      <div class="feedback" id="feedback">الجولة ${["١","٢","٣"][level3Round]} من ٣</div>
+    `;
+    setTimeout(()=>speak(q.speak),350);
+  }
+
+  function level3Choose(el,icon){
+    const q=level3Questions[level3Round];
+    if(icon===q.correct){
+      el.classList.add("correct-done");
+      setFeedback("أحسنت! إجابة صحيحة", true);
+      celebrate();
+      level3Round++;
+      if(level3Round===3){
+        stars=3;
+        updateStars();
+        setTimeout(showWin,900);
+      }else{
+        setTimeout(renderLevel3Round,850);
+      }
+    }else{
+      el.classList.add("wrong");
+      setFeedback("ليست هذه الصورة", false);
+      setTimeout(()=>el.classList.remove("wrong"),250);
+    }
+  }
+
+  function showWin(){
+    scene.innerHTML=`
+      <div class="win">
+        <div class="big">🏆</div>
+        <div class="title">أحسنتم!</div>
+        <div class="b">ب</div>
+        <div class="subtitle">نجحتم في مغامرة حرف ب</div>
+        <div class="hint">جمعتِ النجوم والكنوز داخل الكهف</div>
+        <div class="nextbox"><button class="nextbtn" onclick="restart()">العب مرة أخرى 🔄</button></div>
+      </div>
+    `;
+    celebrate();
+    speak("أحسنت. نجحتم في مغامرة حرف ب");
+  }
+
+  function restart(){
+    level=1;
+    stars=0;
+    level2Done=0;
+    level3Round=0;
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
